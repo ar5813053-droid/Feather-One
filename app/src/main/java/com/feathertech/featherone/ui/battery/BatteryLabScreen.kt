@@ -172,7 +172,7 @@ fun BatteryLabScreen(onBack: () -> Unit) {
 
         FcSectionTitle("Diagnostics")
         val warnings = buildList {
-            if (snap.health == "Overheat" || (snap.temperatureC != null && snap.temperatureC > 45f))
+            if (snap.health == "Overheat" || ((snap.temperatureC ?: 0f) > 45f))
                 add("High temperature reported")
             if (snap.currentUa == null) add("Current sensor unavailable on this device/API")
             if (snap.voltageMv == null) add("Voltage unavailable")
