@@ -26,18 +26,18 @@ sealed class Screen(val route: String, val label: String) {
     data object PerformanceMonitor : Screen("performance_monitor", "Performance")
     data object IrController : Screen("ir_controller", "IR Controller")
     data object Diagnostics : Screen("diagnostics", "Diagnostics")
-    // Phase 4.1
     data object VibrationTester : Screen("vibration_tester", "Vibration")
     data object DisplayTester : Screen("display_tester", "Display Test")
     data object TouchTester : Screen("touch_tester", "Touch Test")
     data object Flashlight : Screen("flashlight", "Flashlight")
     data object AudioTester : Screen("audio_tester", "Audio Test")
     data object ButtonTester : Screen("button_tester", "Button Test")
+    // Phase 4.2
+    data object BatteryLab : Screen("battery_lab", "Battery Lab")
+    data object UsbInspector : Screen("usb_inspector", "USB Inspector")
+    data object HardwareDashboard : Screen("hardware_dashboard", "Hardware Lab")
+    data object HardwareCapabilities : Screen("hardware_capabilities", "Capabilities")
+    data object HardwareReport : Screen("hardware_report", "Hardware Report")
 }
 
-val bottomNavItems = listOf(
-    Screen.Home,
-    Screen.Tools,
-    Screen.Terminal,
-    Screen.Settings
-)
+val bottomNavItems = listOf(Screen.Home, Screen.Tools, Screen.Terminal, Screen.Settings)

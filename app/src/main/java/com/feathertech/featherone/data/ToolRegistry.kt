@@ -94,6 +94,30 @@ object ToolRegistry {
             ToolDefinition(
                 "button_test", "Button Tester", "Volume and key event viewer",
                 ToolCategory.DEVICE_UTILITIES, Screen.ButtonTester.route, phase = 4
+            ),
+            // Phase 4.2
+            ToolDefinition(
+                "battery_lab", "Battery Lab", "Live graphs and charging sessions",
+                ToolCategory.PERFORMANCE, Screen.BatteryLab.route, phase = 4
+            ),
+            ToolDefinition(
+                "usb_inspector", "USB Inspector V2", "Devices, permission, events",
+                ToolCategory.HARDWARE, Screen.UsbInspector.route,
+                hardwareRequirement = "USB Host",
+                available = hasUsbHost,
+                phase = 4
+            ),
+            ToolDefinition(
+                "hardware_lab", "Hardware Lab", "Unified hardware dashboard",
+                ToolCategory.HARDWARE, Screen.HardwareDashboard.route, phase = 4
+            ),
+            ToolDefinition(
+                "capabilities", "Hardware Capabilities", "Capability detection matrix",
+                ToolCategory.HARDWARE, Screen.HardwareCapabilities.route, phase = 4
+            ),
+            ToolDefinition(
+                "hw_report", "Hardware Report", "Export hardware report",
+                ToolCategory.SYSTEM, Screen.HardwareReport.route, phase = 4
             )
         )
     }

@@ -1,5 +1,9 @@
 package com.feathertech.featherone
 
+import com.feathertech.featherone.ui.battery.BatteryLabScreen
+import com.feathertech.featherone.ui.hardware.HardwareDashboardScreen
+import com.feathertech.featherone.ui.hardware.HardwareCapabilitiesScreen
+import com.feathertech.featherone.ui.hardware.HardwareReportScreen
 import com.feathertech.featherone.ui.utilities.ButtonTesterScreen
 import com.feathertech.featherone.ui.utilities.AudioTesterScreen
 import com.feathertech.featherone.ui.utilities.FlashlightScreen
@@ -186,6 +190,24 @@ fun FeatherOneApp(settingsRepo: SettingsRepository, toolPrefs: ToolPrefsReposito
                 }
                 composable(Screen.ButtonTester.route) {
                     ButtonTesterScreen(onBack = { navController.popBackStack() })
+                }
+                composable(Screen.BatteryLab.route) {
+                    BatteryLabScreen(onBack = { navController.popBackStack() })
+                }
+                composable(Screen.UsbInspector.route) {
+                    UsbDevicesScreen(onBack = { navController.popBackStack() })
+                }
+                composable(Screen.HardwareDashboard.route) {
+                    HardwareDashboardScreen(
+                        onNavigate = { navController.navigate(it) },
+                        onBack = { navController.popBackStack() }
+                    )
+                }
+                composable(Screen.HardwareCapabilities.route) {
+                    HardwareCapabilitiesScreen(onBack = { navController.popBackStack() })
+                }
+                composable(Screen.HardwareReport.route) {
+                    HardwareReportScreen(onBack = { navController.popBackStack() })
                 }
 
             }
