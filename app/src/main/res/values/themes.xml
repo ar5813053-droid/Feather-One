@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.FeatherOne" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#D4D8C4</item>
+        <item name="android:navigationBarColor">#E8E8E0</item>
+        <item name="android:windowBackground">#E8E8E0</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

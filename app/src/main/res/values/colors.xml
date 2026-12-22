@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#20251C</color>
+    <color name="fc_bg">#E8E8E0</color>
+    <color name="fc_lcd">#D4D8C4</color>
+    <color name="fc_text">#20251C</color>
+    <color name="fc_text2">#59604F</color>
+    <color name="fc_surface">#F2F2EA</color>
+    <color name="fc_border">#30352A</color>
+    <color name="fc_primary">#FF8A00</color>
+    <color name="fc_warn">#D97706</color>
+    <color name="fc_err">#C62828</color>
+    <color name="fc_term">#171B16</color>
+    <color name="fc_term_text">#B8D49A</color>
+</resources>
