@@ -38,6 +38,10 @@ sealed class Screen(val route: String, val label: String) {
     data object HardwareDashboard : Screen("hardware_dashboard", "Hardware Lab")
     data object HardwareCapabilities : Screen("hardware_capabilities", "Capabilities")
     data object HardwareReport : Screen("hardware_report", "Hardware Report")
+    // Phase 4.3
+    data object AutomationDashboard : Screen("automation_dashboard", "Automation")
+    data object EventLogger : Screen("event_logger", "Event Logger")
+    data object RuleBuilder : Screen("rule_builder", "Rule Builder")
 }
 
 val bottomNavItems = listOf(Screen.Home, Screen.Tools, Screen.Terminal, Screen.Settings)

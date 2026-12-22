@@ -72,10 +72,10 @@ fun HomeScreen(
     }
 
     val quickAccess = listOf(
+        "Automation" to Screen.AutomationDashboard.route,
         "Hardware Lab" to Screen.HardwareDashboard.route,
         "Battery Lab" to Screen.BatteryLab.route,
         "Sensor Lab" to Screen.SensorMonitor.route,
-        "IR Controller" to Screen.IrController.route,
         "Tools" to Screen.Tools.route,
         "Terminal" to Screen.Terminal.route
     )
@@ -97,7 +97,7 @@ fun HomeScreen(
                 fontSize = 22.sp
             )
             Text(
-                text = "v1.4.0  ·  Phase 4.2 · Hardware Lab",
+                text = "v1.5.0  ·  Phase 4.3 · Automation",
                 color = c.text2,
                 fontFamily = FontFamily.Monospace,
                 fontWeight = FontWeight.Bold,

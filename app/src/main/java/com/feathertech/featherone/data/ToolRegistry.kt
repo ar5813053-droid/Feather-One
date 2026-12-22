@@ -118,6 +118,19 @@ object ToolRegistry {
             ToolDefinition(
                 "hw_report", "Hardware Report", "Export hardware report",
                 ToolCategory.SYSTEM, Screen.HardwareReport.route, phase = 4
+            ),
+            // Phase 4.3
+            ToolDefinition(
+                "automation_lab", "Automation Lab", "Rules, events, monitoring",
+                ToolCategory.SYSTEM, Screen.AutomationDashboard.route, phase = 4
+            ),
+            ToolDefinition(
+                "event_logger", "Event Logger", "Searchable event history",
+                ToolCategory.SYSTEM, Screen.EventLogger.route, phase = 4
+            ),
+            ToolDefinition(
+                "rule_builder", "Rule Builder", "When → condition → action",
+                ToolCategory.SYSTEM, Screen.RuleBuilder.route, phase = 4
             )
         )
     }

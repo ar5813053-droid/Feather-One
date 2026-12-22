@@ -1,5 +1,8 @@
 package com.feathertech.featherone
 
+import com.feathertech.featherone.ui.automation.AutomationDashboardScreen
+import com.feathertech.featherone.ui.automation.EventLoggerScreen
+import com.feathertech.featherone.ui.automation.RuleBuilderScreen
 import com.feathertech.featherone.ui.battery.BatteryLabScreen
 import com.feathertech.featherone.ui.hardware.HardwareDashboardScreen
 import com.feathertech.featherone.ui.hardware.HardwareCapabilitiesScreen
@@ -208,6 +211,18 @@ fun FeatherOneApp(settingsRepo: SettingsRepository, toolPrefs: ToolPrefsReposito
                 }
                 composable(Screen.HardwareReport.route) {
                     HardwareReportScreen(onBack = { navController.popBackStack() })
+                }
+                composable(Screen.AutomationDashboard.route) {
+                    AutomationDashboardScreen(
+                        onNavigate = { navController.navigate(it) },
+                        onBack = { navController.popBackStack() }
+                    )
+                }
+                composable(Screen.EventLogger.route) {
+                    EventLoggerScreen(onBack = { navController.popBackStack() })
+                }
+                composable(Screen.RuleBuilder.route) {
+                    RuleBuilderScreen(onBack = { navController.popBackStack() })
                 }
 
             }
