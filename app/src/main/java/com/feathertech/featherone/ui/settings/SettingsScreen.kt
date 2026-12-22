@@ -91,7 +91,7 @@ fun SettingsScreen(
         FcListPanel(
             listOf(
                 "Application" to "FeatherOne",
-                "Version" to "1.1.0 (Phase 2)",
+                "Version" to "1.1.1 (Phase 2.1)",
                 "Developer" to "FeatherTech",
                 "Architecture" to "Modular, offline-first",
                 "UI" to "Kotlin + Jetpack Compose"
@@ -149,7 +149,7 @@ fun AboutScreen(onBack: () -> Unit) {
         Spacer(Modifier.height(12.dp))
         FcListPanel(
             listOf(
-                "Version" to "1.1.0",
+                "Version" to "1.1.1",
                 "Developer" to "FeatherTech",
                 "Package" to "com.feathertech.featherone",
                 "Architecture" to "Modular, offline-first",

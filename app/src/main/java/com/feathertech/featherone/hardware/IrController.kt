@@ -57,6 +57,8 @@ object IrHelper {
             }
             ir.transmit(carrierHz, patternUs)
             null
+        } catch (e: SecurityException) {
+            "TRANSMIT_IR permission missing or denied"
         } catch (e: Exception) {
             e.message ?: "Transmit failed"
         }

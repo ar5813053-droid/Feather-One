@@ -1,5 +1,7 @@
 package com.feathertech.featherone.ui.tools
 
+import com.feathertech.featherone.ui.components.FcCard
+import com.feathertech.featherone.ui.components.FcButton
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
@@ -13,6 +15,16 @@ import androidx.compose.ui.unit.sp
 import com.feathertech.featherone.ui.components.*
 import com.feathertech.featherone.ui.theme.LocalFeatherColors
 import com.feathertech.featherone.utils.DeviceInfoHelper
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 
 @Composable
 fun DeviceInfoScreen(onBack: () -> Unit) {
@@ -145,10 +157,75 @@ fun WifiStatusScreen(onBack: () -> Unit) {
 
 @Composable
 fun BluetoothStatusScreen(onBack: () -> Unit) {
+    val c = LocalFeatherColors.current
     val context = LocalContext.current
-    val info = remember { DeviceInfoHelper.getBluetoothStatus(context) }
+    val activity = context as? android.app.Activity
+    var refreshKey by remember { mutableIntStateOf(0) }
+    val needsRuntime = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    val granted = remember(refreshKey) { DeviceInfoHelper.hasBluetoothConnectPermission(context) }
+    val info = remember(refreshKey) { DeviceInfoHelper.getBluetoothStatus(context) }
+    var permanentlyDenied by remember { mutableStateOf(false) }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (!isGranted && activity != null) {
+            permanentlyDenied = !ActivityCompat.shouldShowRequestPermissionRationale(
+                activity,
+                android.Manifest.permission.BLUETOOTH_CONNECT
+            )
+        } else {
+            permanentlyDenied = false
+        }
+        refreshKey++
+    }
+
     ScreenScaffold(title = "Bluetooth", onBack = onBack) {
         FcListPanel(info.map { it.key to it.value })
+
+        if (needsRuntime && !granted) {
+            Spacer(Modifier.height(12.dp))
+            FcCard {
+                Text(
+                    "Bluetooth permission required",
+                    color = c.warn,
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 13.sp
+                )
+                Text(
+                    "BLUETOOTH_CONNECT is needed to read adapter name and address on Android 12+.",
+                    color = c.text2,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 11.sp
+                )
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FcButton(
+                        text = "Grant Permission",
+                        primary = true,
+                        onClick = {
+                            permissionLauncher.launch(android.Manifest.permission.BLUETOOTH_CONNECT)
+                        }
+                    )
+                    if (permanentlyDenied) {
+                        FcButton(
+                            text = "Open Settings",
+                            onClick = {
+                                val intent = Intent(
+                                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                    Uri.fromParts("package", context.packageName, null)
+                                )
+                                context.startActivity(intent)
+                            }
+                        )
+                    }
+                }
+            }
+        }
+
+        Spacer(Modifier.height(8.dp))
+        FcButton("Refresh", onClick = { refreshKey++ })
     }
 }
 

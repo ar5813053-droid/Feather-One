@@ -199,16 +199,61 @@ object DeviceInfoHelper {
         return map
     }
 
+    fun hasBluetoothConnectPermission(context: Context): Boolean {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            androidx.core.content.ContextCompat.checkSelfPermission(
+                context,
+                android.Manifest.permission.BLUETOOTH_CONNECT
+            ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        } else {
+            true
+        }
+    }
+
     fun getBluetoothStatus(context: Context): Map<String, String> {
         val map = linkedMapOf<String, String>()
         try {
             val adapter = android.bluetooth.BluetoothAdapter.getDefaultAdapter()
             if (adapter == null) {
-                map["Status"] = "Not supported on this device"
-            } else {
-                map["Enabled"] = if (adapter.isEnabled) "Yes" else "No"
-                map["Name"] = try { adapter.name ?: "Unknown" } catch (_: SecurityException) { "Permission needed" }
-                map["Address"] = try { adapter.address ?: "Unknown" } catch (_: SecurityException) { "Permission needed" }
+                map["Hardware"] = "Not supported on this device"
+                map["Status"] = "Unavailable"
+                return map
+            }
+            map["Hardware"] = "Available"
+            val needsRuntime = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+            val granted = hasBluetoothConnectPermission(context)
+            map["Permission"] = when {
+                !needsRuntime -> "Not required (pre-Android 12)"
+                granted -> "Granted"
+                else -> "Required"
+            }
+            if (needsRuntime && !granted) {
+                map["Enabled"] = "—"
+                map["Name"] = "Permission needed"
+                map["Address"] = "Permission needed"
+                return map
+            }
+            map["Enabled"] = try {
+                if (adapter.isEnabled) "Yes" else "No"
+            } catch (_: SecurityException) {
+                "Permission needed"
+            }
+            map["Name"] = try {
+                adapter.name ?: "Unknown"
+            } catch (_: SecurityException) {
+                "Permission needed"
+            }
+            map["Address"] = try {
+                @Suppress("DEPRECATION")
+                val addr = adapter.address
+                when {
+                    addr.isNullOrBlank() -> "Address unavailable"
+                    // Android placeholder / restricted MAC
+                    addr.equals("02:00:00:00:00:00", ignoreCase = true) -> "Address unavailable"
+                    else -> addr
+                }
+            } catch (_: SecurityException) {
+                "Permission needed"
             }
         } catch (e: SecurityException) {
             map["Status"] = "Permission denied (BLUETOOTH_CONNECT)"

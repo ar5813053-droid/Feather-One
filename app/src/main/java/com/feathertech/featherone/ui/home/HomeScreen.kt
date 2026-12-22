@@ -75,7 +75,7 @@ fun HomeScreen(
                 fontSize = 22.sp
             )
             Text(
-                text = "v1.1.0  ·  Phase 2",
+                text = "v1.1.1  ·  Phase 2.1",
                 color = c.text2,
                 fontFamily = FontFamily.Monospace,
                 fontWeight = FontWeight.Bold,

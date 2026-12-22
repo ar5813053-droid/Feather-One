@@ -81,7 +81,7 @@ fun TerminalScreen(onBack: () -> Unit) {
             "network" -> {
                 DeviceInfoHelper.getNetworkStatus(context).entries.joinToString("\n") { "${it.key}: ${it.value}" }
             }
-            "version" -> "FeatherOne 1.0.0\nFeatherTech\nPhase 1 · Offline multitool"
+            "version" -> "FeatherOne 1.1.1\nFeatherTech\nPhase 2.1 · Offline multitool"
             "uname" -> "FeatherOne/1.0 Android/${android.os.Build.VERSION.RELEASE} ${DeviceInfoHelper.getDeviceModel()}"
             "echo" -> parts.drop(1).joinToString(" ")
             else -> "$a: command not found. Type 'help'."
