@@ -60,6 +60,11 @@ object ToolRegistry {
                 hardwareRequirement = "Consumer IR",
                 available = hasIr,
                 phase = 2
+            ),
+            // Phase 3
+            ToolDefinition(
+                "diagnostics", "Device Diagnostics", "Local report with export",
+                ToolCategory.SYSTEM, Screen.Diagnostics.route, phase = 3
             )
         )
     }

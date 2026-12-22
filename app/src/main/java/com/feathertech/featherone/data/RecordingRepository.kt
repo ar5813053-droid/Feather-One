@@ -114,6 +114,30 @@ class RecordingRepository(private val context: Context) {
         if (f.exists()) f.readText() else ""
     }
 
+    suspend fun exportJsonContent(meta: RecordingMeta): String = withContext(Dispatchers.IO) {
+        val samples = loadSamples(meta)
+        val root = JSONObject()
+        root.put("id", meta.id)
+        root.put("name", meta.name)
+        root.put("sensor_name", meta.sensorName)
+        root.put("sensor_type", meta.sensorType)
+        root.put("created_at", meta.createdAt)
+        root.put("duration_ms", meta.durationMs)
+        root.put("sample_count", meta.sampleCount)
+        root.put("interval_ms", meta.intervalMs)
+        val arr = JSONArray()
+        samples.forEach { s ->
+            arr.put(JSONObject().apply {
+                put("timestamp_ns", s.timestampNs)
+                put("elapsed_ms", s.elapsedMs)
+                put("accuracy", s.accuracy)
+                put("values", JSONArray(s.values.toList()))
+            })
+        }
+        root.put("samples", arr)
+        root.toString(2)
+    }
+
     fun fileSize(meta: RecordingMeta): Long {
         val f = File(dir, meta.fileName)
         return if (f.exists()) f.length() else 0L

@@ -26,6 +26,8 @@ sealed class Screen(val route: String, val label: String) {
     data object UsbDevices : Screen("usb_devices", "USB Devices")
     data object PerformanceMonitor : Screen("performance_monitor", "Performance")
     data object IrController : Screen("ir_controller", "IR Controller")
+    // Phase 3
+    data object Diagnostics : Screen("diagnostics", "Diagnostics")
 }
 
 val bottomNavItems = listOf(

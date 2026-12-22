@@ -91,7 +91,7 @@ fun SettingsScreen(
         FcListPanel(
             listOf(
                 "Application" to "FeatherOne",
-                "Version" to "1.1.1 (Phase 2.1)",
+                "Version" to "1.2.0 (Phase 3)",
                 "Developer" to "FeatherTech",
                 "Architecture" to "Modular, offline-first",
                 "UI" to "Kotlin + Jetpack Compose"
@@ -145,11 +145,11 @@ fun AboutScreen(onBack: () -> Unit) {
     val c = LocalFeatherColors.current
     ScreenScaffold(title = "About", onBack = onBack) {
         Text("FEATHERONE", color = c.text, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = 20.sp)
-        Text("Phase 2 · Advanced offline multitool", color = c.text2, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+        Text("Phase 3 · Smart dashboard multitool", color = c.text2, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = 12.sp)
         Spacer(Modifier.height(12.dp))
         FcListPanel(
             listOf(
-                "Version" to "1.1.1",
+                "Version" to "1.2.0",
                 "Developer" to "FeatherTech",
                 "Package" to "com.feathertech.featherone",
                 "Architecture" to "Modular, offline-first",

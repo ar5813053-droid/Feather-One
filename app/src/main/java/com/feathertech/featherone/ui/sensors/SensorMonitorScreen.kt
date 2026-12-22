@@ -32,6 +32,8 @@ fun SensorMonitorScreen(onBack: () -> Unit) {
     var selected by remember { mutableStateOf<SensorMeta?>(sensors.firstOrNull()) }
     var monitoring by remember { mutableStateOf(false) }
     var rate by remember { mutableStateOf("UI") }
+    var monitorElapsedMs by remember { mutableLongStateOf(0L) }
+    var sampleCount by remember { mutableIntStateOf(0) }
     val histories = remember { List(3) { mutableStateListOf<Float>() } }
     var lastValues by remember { mutableStateOf(floatArrayOf()) }
     var accuracy by remember { mutableIntStateOf(0) }
@@ -39,11 +41,15 @@ fun SensorMonitorScreen(onBack: () -> Unit) {
     LaunchedEffect(selected, monitoring, rate) {
         histories.forEach { it.clear() }
         lastValues = floatArrayOf()
+        sampleCount = 0
+        monitorElapsedMs = 0
         if (!monitoring || selected == null) return@LaunchedEffect
         val delay = SensorHelper.delayUsForRate(rate)
         SensorHelper.observe(context, selected!!.type, delay).collectLatest { sample ->
             lastValues = sample.values
             accuracy = sample.accuracy
+            monitorElapsedMs = sample.elapsedMs
+            sampleCount++
             sample.values.forEachIndexed { i, v ->
                 if (i < histories.size) {
                     histories[i].add(v)
@@ -113,7 +119,12 @@ fun SensorMonitorScreen(onBack: () -> Unit) {
                 FcListPanel(
                     labels.take(lastValues.size).mapIndexed { i, lab ->
                         lab to String.format(Locale.US, "%.4f %s", lastValues[i], s.unit)
-                    } + listOf("Accuracy" to SensorHelper.accuracyLabel(accuracy))
+                    } + listOf(
+                        "Accuracy" to SensorHelper.accuracyLabel(accuracy),
+                        "Samples" to sampleCount.toString(),
+                        "Duration" to String.format(java.util.Locale.US, "%.1f s", monitorElapsedMs / 1000.0),
+                        "State" to if (monitoring) "LIVE" else "PAUSED"
+                    )
                 )
             } else {
                 Text(

@@ -92,9 +92,10 @@ fun CaptureLibraryScreen(onBack: () -> Unit, onOpenDetail: (String) -> Unit) {
                             renameTarget = m
                             renameText = m.name
                         })
-                        FcButton("Share", onClick = {
+                        FcButton("CSV", onClick = {
                             scope.launch {
                                 val content = repo.exportCsvContent(m)
+                                if (content.isBlank()) return@launch
                                 val cache = File(context.cacheDir, "${m.name}.csv")
                                 cache.writeText(content)
                                 val uri = FileProvider.getUriForFile(
@@ -108,6 +109,25 @@ fun CaptureLibraryScreen(onBack: () -> Unit, onOpenDetail: (String) -> Unit) {
                                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                                 }
                                 context.startActivity(Intent.createChooser(intent, "Share CSV"))
+                            }
+                        })
+                        FcButton("JSON", onClick = {
+                            scope.launch {
+                                val content = repo.exportJsonContent(m)
+                                if (content.isBlank()) return@launch
+                                val cache = File(context.cacheDir, "${m.name}.json")
+                                cache.writeText(content)
+                                val uri = FileProvider.getUriForFile(
+                                    context,
+                                    "${context.packageName}.fileprovider",
+                                    cache
+                                )
+                                val intent = Intent(Intent.ACTION_SEND).apply {
+                                    type = "application/json"
+                                    putExtra(Intent.EXTRA_STREAM, uri)
+                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                }
+                                context.startActivity(Intent.createChooser(intent, "Share JSON"))
                             }
                         })
                         FcButton("Delete", onClick = { confirmDelete = m })

@@ -1,5 +1,7 @@
 package com.feathertech.featherone
 
+import com.feathertech.featherone.ui.diagnostics.DiagnosticsScreen
+import com.feathertech.featherone.data.ToolPrefsRepository
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -47,6 +49,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val settingsRepo = SettingsRepository(applicationContext)
+        val toolPrefs = ToolPrefsRepository(applicationContext)
         setContent {
             val themeMode by settingsRepo.themeMode.collectAsState(initial = ThemeMode.SYSTEM)
             val keepAwake by settingsRepo.keepAwake.collectAsState(initial = false)
@@ -63,14 +66,14 @@ class MainActivity : ComponentActivity() {
                 }
             }
             FeatherOneTheme(darkTheme = darkTheme) {
-                FeatherOneApp(settingsRepo)
+                FeatherOneApp(settingsRepo, toolPrefs)
             }
         }
     }
 }
 
 @Composable
-fun FeatherOneApp(settingsRepo: SettingsRepository) {
+fun FeatherOneApp(settingsRepo: SettingsRepository, toolPrefs: ToolPrefsRepository) {
     val navController = rememberNavController()
     val c = LocalFeatherColors.current
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -96,12 +99,13 @@ fun FeatherOneApp(settingsRepo: SettingsRepository) {
         Box(Modifier.padding(padding)) {
             NavHost(navController = navController, startDestination = Screen.Home.route) {
                 composable(Screen.Home.route) {
-                    HomeScreen(onNavigate = { navController.navigate(it) })
+                    HomeScreen(onNavigate = { navController.navigate(it) }, toolPrefs = toolPrefs)
                 }
                 composable(Screen.Tools.route) {
                     ToolsScreen(
                         onNavigate = { navController.navigate(it) },
-                        onBack = { navController.popBackStack() }
+                        onBack = { navController.popBackStack() },
+                        toolPrefs = toolPrefs
                     )
                 }
                 composable(Screen.Terminal.route) {
@@ -155,6 +159,9 @@ fun FeatherOneApp(settingsRepo: SettingsRepository) {
                 }
                 composable(Screen.IrController.route) {
                     IrControllerScreen(onBack = { navController.popBackStack() })
+                }
+                composable(Screen.Diagnostics.route) {
+                    DiagnosticsScreen(onBack = { navController.popBackStack() })
                 }
             }
         }
