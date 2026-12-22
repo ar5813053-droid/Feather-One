@@ -1,11 +1,11 @@
 package com.feathertech.featherone
 
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
@@ -14,22 +14,27 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.feathertech.featherone.data.SettingsRepository
 import com.feathertech.featherone.data.ThemeMode
+import com.feathertech.featherone.ui.hardware.IrControllerScreen
+import com.feathertech.featherone.ui.hardware.UsbDevicesScreen
 import com.feathertech.featherone.ui.home.HomeScreen
 import com.feathertech.featherone.ui.navigation.Screen
 import com.feathertech.featherone.ui.navigation.bottomNavItems
+import com.feathertech.featherone.ui.performance.PerformanceMonitorScreen
+import com.feathertech.featherone.ui.recordings.CaptureLibraryScreen
+import com.feathertech.featherone.ui.recordings.RecordingDetailScreen
+import com.feathertech.featherone.ui.sensors.SensorMonitorScreen
+import com.feathertech.featherone.ui.sensors.SensorRecorderScreen
 import com.feathertech.featherone.ui.settings.AboutScreen
 import com.feathertech.featherone.ui.settings.SettingsScreen
 import com.feathertech.featherone.ui.terminal.TerminalScreen
@@ -44,10 +49,18 @@ class MainActivity : ComponentActivity() {
         val settingsRepo = SettingsRepository(applicationContext)
         setContent {
             val themeMode by settingsRepo.themeMode.collectAsState(initial = ThemeMode.SYSTEM)
+            val keepAwake by settingsRepo.keepAwake.collectAsState(initial = false)
             val darkTheme = when (themeMode) {
                 ThemeMode.LIGHT -> false
                 ThemeMode.DARK -> true
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
+            }
+            LaunchedEffect(keepAwake) {
+                if (keepAwake) {
+                    window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                } else {
+                    window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                }
             }
             FeatherOneTheme(darkTheme = darkTheme) {
                 FeatherOneApp(settingsRepo)
@@ -81,10 +94,7 @@ fun FeatherOneApp(settingsRepo: SettingsRepository) {
         }
     ) { padding ->
         Box(Modifier.padding(padding)) {
-            NavHost(
-                navController = navController,
-                startDestination = Screen.Home.route
-            ) {
+            NavHost(navController = navController, startDestination = Screen.Home.route) {
                 composable(Screen.Home.route) {
                     HomeScreen(onNavigate = { navController.navigate(it) })
                 }
@@ -104,44 +114,47 @@ fun FeatherOneApp(settingsRepo: SettingsRepository) {
                         onAbout = { navController.navigate(Screen.About.route) }
                     )
                 }
-                composable(Screen.DeviceInfo.route) {
-                    DeviceInfoScreen(onBack = { navController.popBackStack() })
+                composable(Screen.DeviceInfo.route) { DeviceInfoScreen(onBack = { navController.popBackStack() }) }
+                composable(Screen.BatteryInfo.route) { BatteryInfoScreen(onBack = { navController.popBackStack() }) }
+                composable(Screen.StorageInfo.route) { StorageInfoScreen(onBack = { navController.popBackStack() }) }
+                composable(Screen.MemoryInfo.route) { MemoryInfoScreen(onBack = { navController.popBackStack() }) }
+                composable(Screen.CpuInfo.route) { CpuInfoScreen(onBack = { navController.popBackStack() }) }
+                composable(Screen.DisplayInfo.route) { DisplayInfoScreen(onBack = { navController.popBackStack() }) }
+                composable(Screen.SensorInfo.route) { SensorInfoScreen(onBack = { navController.popBackStack() }) }
+                composable(Screen.NetworkStatus.route) { NetworkStatusScreen(onBack = { navController.popBackStack() }) }
+                composable(Screen.WifiStatus.route) { WifiStatusScreen(onBack = { navController.popBackStack() }) }
+                composable(Screen.BluetoothStatus.route) { BluetoothStatusScreen(onBack = { navController.popBackStack() }) }
+                composable(Screen.SystemStatus.route) { SystemStatusScreen(onBack = { navController.popBackStack() }) }
+                composable(Screen.LocalNotes.route) { LocalNotesScreen(onBack = { navController.popBackStack() }) }
+                composable(Screen.About.route) { AboutScreen(onBack = { navController.popBackStack() }) }
+                // Phase 2
+                composable(Screen.SensorMonitor.route) {
+                    SensorMonitorScreen(onBack = { navController.popBackStack() })
                 }
-                composable(Screen.BatteryInfo.route) {
-                    BatteryInfoScreen(onBack = { navController.popBackStack() })
+                composable(Screen.SensorRecorder.route) {
+                    SensorRecorderScreen(
+                        onBack = { navController.popBackStack() },
+                        onOpenLibrary = { navController.navigate(Screen.CaptureLibrary.route) }
+                    )
                 }
-                composable(Screen.StorageInfo.route) {
-                    StorageInfoScreen(onBack = { navController.popBackStack() })
+                composable(Screen.CaptureLibrary.route) {
+                    CaptureLibraryScreen(
+                        onBack = { navController.popBackStack() },
+                        onOpenDetail = { id -> navController.navigate("${Screen.RecordingDetail.route}/$id") }
+                    )
                 }
-                composable(Screen.MemoryInfo.route) {
-                    MemoryInfoScreen(onBack = { navController.popBackStack() })
+                composable("${Screen.RecordingDetail.route}/{id}") { entry ->
+                    val id = entry.arguments?.getString("id") ?: ""
+                    RecordingDetailScreen(recordingId = id, onBack = { navController.popBackStack() })
                 }
-                composable(Screen.CpuInfo.route) {
-                    CpuInfoScreen(onBack = { navController.popBackStack() })
+                composable(Screen.UsbDevices.route) {
+                    UsbDevicesScreen(onBack = { navController.popBackStack() })
                 }
-                composable(Screen.DisplayInfo.route) {
-                    DisplayInfoScreen(onBack = { navController.popBackStack() })
+                composable(Screen.PerformanceMonitor.route) {
+                    PerformanceMonitorScreen(onBack = { navController.popBackStack() })
                 }
-                composable(Screen.SensorInfo.route) {
-                    SensorInfoScreen(onBack = { navController.popBackStack() })
-                }
-                composable(Screen.NetworkStatus.route) {
-                    NetworkStatusScreen(onBack = { navController.popBackStack() })
-                }
-                composable(Screen.WifiStatus.route) {
-                    WifiStatusScreen(onBack = { navController.popBackStack() })
-                }
-                composable(Screen.BluetoothStatus.route) {
-                    BluetoothStatusScreen(onBack = { navController.popBackStack() })
-                }
-                composable(Screen.SystemStatus.route) {
-                    SystemStatusScreen(onBack = { navController.popBackStack() })
-                }
-                composable(Screen.LocalNotes.route) {
-                    LocalNotesScreen(onBack = { navController.popBackStack() })
-                }
-                composable(Screen.About.route) {
-                    AboutScreen(onBack = { navController.popBackStack() })
+                composable(Screen.IrController.route) {
+                    IrControllerScreen(onBack = { navController.popBackStack() })
                 }
             }
         }
@@ -152,17 +165,9 @@ fun FeatherOneApp(settingsRepo: SettingsRepository) {
 fun BottomBar(currentRoute: String?, onNavigate: (String) -> Unit) {
     val c = LocalFeatherColors.current
     Column {
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(4.dp)
-                .background(c.border)
-        )
+        Box(Modifier.fillMaxWidth().height(4.dp).background(c.border))
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(c.lcd)
-                .height(56.dp),
+            modifier = Modifier.fillMaxWidth().background(c.lcd).height(56.dp),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {

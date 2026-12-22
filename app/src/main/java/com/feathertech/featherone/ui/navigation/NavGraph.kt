@@ -18,6 +18,14 @@ sealed class Screen(val route: String, val label: String) {
     data object SystemStatus : Screen("system_status", "System")
     data object LocalNotes : Screen("local_notes", "Notes")
     data object About : Screen("about", "About")
+    // Phase 2
+    data object SensorMonitor : Screen("sensor_monitor", "Sensor Monitor")
+    data object SensorRecorder : Screen("sensor_recorder", "Sensor Recorder")
+    data object CaptureLibrary : Screen("capture_library", "Capture Library")
+    data object RecordingDetail : Screen("recording_detail", "Recording")
+    data object UsbDevices : Screen("usb_devices", "USB Devices")
+    data object PerformanceMonitor : Screen("performance_monitor", "Performance")
+    data object IrController : Screen("ir_controller", "IR Controller")
 }
 
 val bottomNavItems = listOf(

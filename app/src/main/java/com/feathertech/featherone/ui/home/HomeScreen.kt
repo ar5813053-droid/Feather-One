@@ -41,17 +41,19 @@ fun HomeScreen(
     val menuItems = listOf(
         "Device Info" to Screen.DeviceInfo.route,
         "Battery" to Screen.BatteryInfo.route,
+        "Sensor Monitor" to Screen.SensorMonitor.route,
+        "Sensor Recorder" to Screen.SensorRecorder.route,
+        "Capture Library" to Screen.CaptureLibrary.route,
+        "Performance" to Screen.PerformanceMonitor.route,
+        "USB Devices" to Screen.UsbDevices.route,
+        "IR Controller" to Screen.IrController.route,
         "Storage" to Screen.StorageInfo.route,
         "Memory / RAM" to Screen.MemoryInfo.route,
-        "CPU" to Screen.CpuInfo.route,
-        "Display" to Screen.DisplayInfo.route,
         "Sensors" to Screen.SensorInfo.route,
         "Network" to Screen.NetworkStatus.route,
-        "Wi-Fi" to Screen.WifiStatus.route,
-        "Bluetooth" to Screen.BluetoothStatus.route,
-        "System" to Screen.SystemStatus.route,
         "Notes" to Screen.LocalNotes.route,
         "Terminal" to Screen.Terminal.route,
+        "Tools" to Screen.Tools.route,
         "Settings" to Screen.Settings.route
     )
 
@@ -73,7 +75,7 @@ fun HomeScreen(
                 fontSize = 22.sp
             )
             Text(
-                text = "v1.0.0  ·  FeatherTech",
+                text = "v1.1.0  ·  Phase 2",
                 color = c.text2,
                 fontFamily = FontFamily.Monospace,
                 fontWeight = FontWeight.Bold,

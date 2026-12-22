@@ -4,45 +4,30 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.feathertech.featherone.data.ToolRegistry
 import com.feathertech.featherone.ui.components.FcSectionTitle
 import com.feathertech.featherone.ui.components.ScreenScaffold
-import com.feathertech.featherone.ui.navigation.Screen
 import com.feathertech.featherone.ui.theme.LocalFeatherColors
-
-data class ToolItem(val name: String, val category: String, val route: String, val available: Boolean = true)
 
 @Composable
 fun ToolsScreen(onNavigate: (String) -> Unit, onBack: () -> Unit) {
     val c = LocalFeatherColors.current
-    val tools = listOf(
-        ToolItem("Device Information", "System", Screen.DeviceInfo.route),
-        ToolItem("Battery Information", "System", Screen.BatteryInfo.route),
-        ToolItem("Storage Information", "System", Screen.StorageInfo.route),
-        ToolItem("RAM / Memory", "System", Screen.MemoryInfo.route),
-        ToolItem("CPU Information", "System", Screen.CpuInfo.route),
-        ToolItem("Display Information", "System", Screen.DisplayInfo.route),
-        ToolItem("Sensor Information", "Sensors", Screen.SensorInfo.route),
-        ToolItem("Network Status", "Connectivity", Screen.NetworkStatus.route),
-        ToolItem("Wi-Fi Status", "Connectivity", Screen.WifiStatus.route),
-        ToolItem("Bluetooth Status", "Connectivity", Screen.BluetoothStatus.route),
-        ToolItem("System Status", "System", Screen.SystemStatus.route),
-        ToolItem("Local Notes", "Utilities", Screen.LocalNotes.route),
-        ToolItem("Terminal", "Computing", Screen.Terminal.route)
-    )
+    val context = LocalContext.current
+    val byCat = remember { ToolRegistry.byCategory(context) }
 
     ScreenScaffold(title = "Tools", onBack = onBack) {
         Text(
-            text = "Phase 1 · Local utilities only",
+            text = "Phase 1 + Phase 2 · Offline multitool",
             color = c.text2,
             fontFamily = FontFamily.Monospace,
             fontWeight = FontWeight.Bold,
@@ -50,30 +35,55 @@ fun ToolsScreen(onNavigate: (String) -> Unit, onBack: () -> Unit) {
         )
         Spacer(Modifier.height(8.dp))
 
-        tools.groupBy { it.category }.forEach { (cat, items) ->
-            FcSectionTitle(cat)
-            items.forEach { tool ->
+        byCat.forEach { (cat, tools) ->
+            FcSectionTitle(cat.label)
+            tools.forEach { tool ->
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 2.dp)
                         .border(2.dp, c.border, RectangleShape)
                         .background(c.surface)
-                        .clickable { onNavigate(tool.route) }
+                        .clickable(enabled = tool.available) {
+                            if (tool.available) onNavigate(tool.route)
+                        }
                         .padding(12.dp),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = tool.name.uppercase(),
+                            color = if (tool.available) c.text else c.text2,
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 13.sp
+                        )
+                        Text(
+                            text = tool.description,
+                            color = c.text2,
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 10.sp
+                        )
+                        if (tool.hardwareRequirement != "None") {
+                            Text(
+                                text = "Needs: ${tool.hardwareRequirement}",
+                                color = c.warn,
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 10.sp
+                            )
+                        }
+                    }
                     Text(
-                        text = tool.name.uppercase(),
-                        color = c.text,
-                        fontFamily = FontFamily.Monospace,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 13.sp,
-                        modifier = Modifier.weight(1f)
-                    )
-                    Text(
-                        text = if (tool.available) "AVAILABLE" else "N/A",
-                        color = if (tool.available) c.ok else c.warn,
+                        text = when {
+                            !tool.available -> "N/A"
+                            tool.phase == 2 -> "P2"
+                            else -> "OK"
+                        },
+                        color = when {
+                            !tool.available -> c.warn
+                            tool.phase == 2 -> c.primary
+                            else -> c.ok
+                        },
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.Bold,
                         fontSize = 10.sp
