@@ -1,5 +1,11 @@
 package com.feathertech.featherone
 
+import com.feathertech.featherone.ui.utilities.ButtonTesterScreen
+import com.feathertech.featherone.ui.utilities.AudioTesterScreen
+import com.feathertech.featherone.ui.utilities.FlashlightScreen
+import com.feathertech.featherone.ui.utilities.TouchTesterScreen
+import com.feathertech.featherone.ui.utilities.DisplayTesterScreen
+import com.feathertech.featherone.ui.utilities.VibrationTesterScreen
 import com.feathertech.featherone.ui.diagnostics.DiagnosticsScreen
 import com.feathertech.featherone.data.ToolPrefsRepository
 import android.os.Bundle
@@ -163,6 +169,25 @@ fun FeatherOneApp(settingsRepo: SettingsRepository, toolPrefs: ToolPrefsReposito
                 composable(Screen.Diagnostics.route) {
                     DiagnosticsScreen(onBack = { navController.popBackStack() })
                 }
+                composable(Screen.VibrationTester.route) {
+                    VibrationTesterScreen(onBack = { navController.popBackStack() })
+                }
+                composable(Screen.DisplayTester.route) {
+                    DisplayTesterScreen(onBack = { navController.popBackStack() })
+                }
+                composable(Screen.TouchTester.route) {
+                    TouchTesterScreen(onBack = { navController.popBackStack() })
+                }
+                composable(Screen.Flashlight.route) {
+                    FlashlightScreen(onBack = { navController.popBackStack() })
+                }
+                composable(Screen.AudioTester.route) {
+                    AudioTesterScreen(onBack = { navController.popBackStack() })
+                }
+                composable(Screen.ButtonTester.route) {
+                    ButtonTesterScreen(onBack = { navController.popBackStack() })
+                }
+
             }
         }
     }

@@ -7,6 +7,7 @@ enum class ToolCategory(val label: String) {
     HARDWARE("Hardware"),
     STORAGE("Storage"),
     UTILITIES("Utilities"),
+    DEVICE_UTILITIES("Device Utilities"),
     SYSTEM("System"),
     CONNECTIVITY("Connectivity"),
     COMPUTING("Computing")

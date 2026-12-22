@@ -65,6 +65,35 @@ object ToolRegistry {
             ToolDefinition(
                 "diagnostics", "Device Diagnostics", "Local report with export",
                 ToolCategory.SYSTEM, Screen.Diagnostics.route, phase = 3
+            ),
+            // Phase 4.1 Device Utilities
+            ToolDefinition(
+                "vibration", "Vibration Tester", "Vibrate patterns and duration",
+                ToolCategory.DEVICE_UTILITIES, Screen.VibrationTester.route, phase = 4
+            ),
+            ToolDefinition(
+                "display_test", "Display Tester", "Color, gradient and dead-pixel screens",
+                ToolCategory.DEVICE_UTILITIES, Screen.DisplayTester.route, phase = 4
+            ),
+            ToolDefinition(
+                "touch_test", "Touchscreen Tester", "Multi-touch trails and coordinates",
+                ToolCategory.DEVICE_UTILITIES, Screen.TouchTester.route, phase = 4
+            ),
+            ToolDefinition(
+                "flashlight", "Flashlight Controller", "Torch on/off and timed modes",
+                ToolCategory.DEVICE_UTILITIES, Screen.Flashlight.route,
+                hardwareRequirement = "Camera flash",
+                phase = 4
+            ),
+            ToolDefinition(
+                "audio_test", "Audio Tester", "Tone, channels and mic level",
+                ToolCategory.DEVICE_UTILITIES, Screen.AudioTester.route,
+                hardwareRequirement = "Speaker / mic",
+                phase = 4
+            ),
+            ToolDefinition(
+                "button_test", "Button Tester", "Volume and key event viewer",
+                ToolCategory.DEVICE_UTILITIES, Screen.ButtonTester.route, phase = 4
             )
         )
     }
