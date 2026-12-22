@@ -16,16 +16,27 @@ object IrHelper {
             if (ir == null || !ir.hasIrEmitter()) {
                 IrInfo(false)
             } else {
-                val ranges = try {
-                    val arr = ir.getCarrierFrequencyRanges()
-                    arr?.map { r -> r.minFrequency to r.maxFrequency } ?: emptyList()
-                } catch (_: Exception) {
-                    emptyList()
-                }
-                IrInfo(true, ranges)
+                IrInfo(true, readRanges(ir))
             }
         } catch (_: Exception) {
             IrInfo(false)
+        }
+    }
+
+    private fun readRanges(ir: ConsumerIrManager): List<Pair<Int, Int>> {
+        return try {
+            // Use reflection so compile succeeds across AGP/SDK combinations
+            val method = ConsumerIrManager::class.java.getMethod("getCarrierFrequencyRanges")
+            val result = method.invoke(ir) ?: return emptyList()
+            val arr = result as Array<*>
+            arr.mapNotNull { item ->
+                if (item == null) return@mapNotNull null
+                val min = item.javaClass.getMethod("getMinFrequency").invoke(item) as Int
+                val max = item.javaClass.getMethod("getMaxFrequency").invoke(item) as Int
+                min to max
+            }
+        } catch (_: Exception) {
+            emptyList()
         }
     }
 
@@ -39,9 +50,9 @@ object IrHelper {
                 ?: return "IR service unavailable"
             if (!ir.hasIrEmitter()) return "No IR emitter"
             if (patternUs.isEmpty() || patternUs.any { it <= 0 }) return "Invalid pattern"
-            val ranges = try { ir.getCarrierFrequencyRanges() } catch (_: Exception) { null }
-            if (ranges != null && ranges.isNotEmpty()) {
-                val ok = ranges.any { carrierHz in it.minFrequency..it.maxFrequency }
+            val ranges = readRanges(ir)
+            if (ranges.isNotEmpty()) {
+                val ok = ranges.any { (min, max) -> carrierHz in min..max }
                 if (!ok) return "Carrier $carrierHz Hz not in supported ranges"
             }
             ir.transmit(carrierHz, patternUs)
