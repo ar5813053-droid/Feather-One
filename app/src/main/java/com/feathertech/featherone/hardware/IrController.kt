@@ -17,7 +17,8 @@ object IrHelper {
                 IrInfo(false)
             } else {
                 val ranges = try {
-                    ir.carrierFrequencyRanges?.map { it.minFrequency to it.maxFrequency } ?: emptyList()
+                    val arr = ir.getCarrierFrequencyRanges()
+                    arr?.map { r -> r.minFrequency to r.maxFrequency } ?: emptyList()
                 } catch (_: Exception) {
                     emptyList()
                 }
@@ -29,7 +30,7 @@ object IrHelper {
     }
 
     /**
-     * Transmit a simple pattern. Pattern is alternating on/off durations in microseconds.
+     * Transmit a pattern (alternating on/off durations in microseconds).
      * Returns error message or null on success.
      */
     fun transmit(context: Context, carrierHz: Int, patternUs: IntArray): String? {
@@ -38,10 +39,10 @@ object IrHelper {
                 ?: return "IR service unavailable"
             if (!ir.hasIrEmitter()) return "No IR emitter"
             if (patternUs.isEmpty() || patternUs.any { it <= 0 }) return "Invalid pattern"
-            val ranges = ir.carrierFrequencyRanges
-            val ok = ranges?.any { carrierHz in it.minFrequency..it.maxFrequency } == true
-            if (!ok && !ranges.isNullOrEmpty()) {
-                return "Carrier $carrierHz Hz not in supported ranges"
+            val ranges = try { ir.getCarrierFrequencyRanges() } catch (_: Exception) { null }
+            if (ranges != null && ranges.isNotEmpty()) {
+                val ok = ranges.any { carrierHz in it.minFrequency..it.maxFrequency }
+                if (!ok) return "Carrier $carrierHz Hz not in supported ranges"
             }
             ir.transmit(carrierHz, patternUs)
             null
@@ -50,9 +51,8 @@ object IrHelper {
         }
     }
 
-    /** Minimal NEC-like power toggle pattern at 38 kHz for demo of transmit path only. */
+    /** Sample 38 kHz pattern to exercise the transmit path only. */
     fun sampleNecPowerPattern(): IntArray {
-        // Lead + some bits — illustrative, not a guaranteed universal remote code
         return intArrayOf(
             9000, 4500,
             560, 560, 560, 560, 560, 560, 560, 560,
