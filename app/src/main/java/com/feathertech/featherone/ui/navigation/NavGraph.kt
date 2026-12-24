@@ -42,6 +42,7 @@ sealed class Screen(val route: String, val label: String) {
     data object AutomationDashboard : Screen("automation_dashboard", "Automation")
     data object EventLogger : Screen("event_logger", "Event Logger")
     data object RuleBuilder : Screen("rule_builder", "Rule Builder")
+    data object StorageManagement : Screen("storage_management", "Storage")
 }
 
 val bottomNavItems = listOf(Screen.Home, Screen.Tools, Screen.Terminal, Screen.Settings)

@@ -28,7 +28,8 @@ import kotlinx.coroutines.launch
 fun SettingsScreen(
     settingsRepo: SettingsRepository,
     onBack: () -> Unit,
-    onAbout: () -> Unit
+    onAbout: () -> Unit,
+    onStorage: () -> Unit = {}
 ) {
     val c = LocalFeatherColors.current
     val scope = rememberCoroutineScope()
@@ -87,11 +88,18 @@ fun SettingsScreen(
         ToggleRow("Haptic feedback", haptic) { scope.launch { settingsRepo.setHaptic(it) } }
         ToggleRow("Sound feedback", sound) { scope.launch { settingsRepo.setSound(it) } }
 
+        FcSectionTitle("Data")
+        FcButton("Storage management", primary = true, onClick = onStorage)
+        Text(
+            "Clear histories and view app-managed storage. Notes/captures need confirmation.",
+            color = c.text2, fontFamily = FontFamily.Monospace, fontSize = 11.sp
+        )
+
         FcSectionTitle("About")
         FcListPanel(
             listOf(
                 "Application" to "FeatherOne",
-                "Version" to "1.5.0 (Phase 4.3)",
+                "Version" to "1.6.0 (Phase 4.4)",
                 "Developer" to "FeatherTech",
                 "Architecture" to "Modular, offline-first",
                 "UI" to "Kotlin + Jetpack Compose"
@@ -149,7 +157,7 @@ fun AboutScreen(onBack: () -> Unit) {
         Spacer(Modifier.height(12.dp))
         FcListPanel(
             listOf(
-                "Version" to "1.5.0",
+                "Version" to "1.6.0",
                 "Developer" to "FeatherTech",
                 "Package" to "com.feathertech.featherone",
                 "Architecture" to "Modular, offline-first",

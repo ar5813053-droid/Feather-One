@@ -3,6 +3,7 @@ package com.feathertech.featherone
 import com.feathertech.featherone.ui.automation.AutomationDashboardScreen
 import com.feathertech.featherone.ui.automation.EventLoggerScreen
 import com.feathertech.featherone.ui.automation.RuleBuilderScreen
+import com.feathertech.featherone.ui.settings.StorageManagementScreen
 import com.feathertech.featherone.ui.battery.BatteryLabScreen
 import com.feathertech.featherone.ui.hardware.HardwareDashboardScreen
 import com.feathertech.featherone.ui.hardware.HardwareCapabilitiesScreen
@@ -128,7 +129,8 @@ fun FeatherOneApp(settingsRepo: SettingsRepository, toolPrefs: ToolPrefsReposito
                     SettingsScreen(
                         settingsRepo = settingsRepo,
                         onBack = { navController.popBackStack() },
-                        onAbout = { navController.navigate(Screen.About.route) }
+                        onAbout = { navController.navigate(Screen.About.route) },
+                        onStorage = { navController.navigate(Screen.StorageManagement.route) }
                     )
                 }
                 composable(Screen.DeviceInfo.route) { DeviceInfoScreen(onBack = { navController.popBackStack() }) }
@@ -223,6 +225,9 @@ fun FeatherOneApp(settingsRepo: SettingsRepository, toolPrefs: ToolPrefsReposito
                 }
                 composable(Screen.RuleBuilder.route) {
                     RuleBuilderScreen(onBack = { navController.popBackStack() })
+                }
+                composable(Screen.StorageManagement.route) {
+                    StorageManagementScreen(onBack = { navController.popBackStack() })
                 }
 
             }
