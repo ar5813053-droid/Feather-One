@@ -161,7 +161,7 @@ fun HomeScreen(
             fontSize = 20.sp
         )
         Text(
-            "v1.6.0  ·  Phase 4.4 · Dashboard V2",
+            "v1.6.1  ·  Stable debug signing",
             color = c.text2,
             fontFamily = FontFamily.Monospace,
             fontSize = 11.sp

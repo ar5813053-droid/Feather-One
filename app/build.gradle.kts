@@ -11,9 +11,20 @@ android {
         applicationId = "com.feathertech.featherone"
         minSdk = 26
         targetSdk = 34
-        versionCode = 8
-        versionName = "1.6.0"
+        versionCode = 9
+        versionName = "1.6.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        // Project-owned debug key so CI and local debug builds share one certificate.
+        // This is intentionally a debug identity only — not a production release key.
+        create("featherDebug") {
+            storeFile = rootProject.file("keystore/featherone-debug.jks")
+            storePassword = "android"
+            keyAlias = "featherone_debug"
+            keyPassword = "android"
+        }
     }
 
     buildTypes {
@@ -26,6 +37,7 @@ android {
         }
         debug {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("featherDebug")
         }
     }
 
