@@ -13,6 +13,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.feathertech.featherone.diagnostics.DiagnosticScanReport
+import com.feathertech.featherone.diagnostics.DiagnosticThresholds
 import com.feathertech.featherone.ui.components.FcListPanel
 import com.feathertech.featherone.ui.components.FcSectionTitle
 import com.feathertech.featherone.ui.components.ScreenScaffold
@@ -48,20 +49,34 @@ fun DiagnosticResultsScreen(
         }
         FcSectionTitle("Categories")
         report.findings.forEach { f ->
-            Row(
+            val statuses = f.metrics.map { it.status }
+            val partial = DiagnosticThresholds.isPartialAvailability(statuses)
+            Column(
                 Modifier
                     .fillMaxWidth()
                     .padding(vertical = 3.dp)
                     .border(2.dp, c.border, RectangleShape)
                     .background(c.surface)
                     .clickable { onOpenCategory(f.category.name) }
-                    .padding(10.dp),
-                horizontalArrangement = Arrangement.SpaceBetween
+                    .padding(10.dp)
             ) {
-                Text(f.category.label.uppercase(), color = c.text, fontFamily = FontFamily.Monospace,
-                    fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                Text(f.status.name, color = statusColor(f.status, c), fontFamily = FontFamily.Monospace,
-                    fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(f.category.label.uppercase(), color = c.text, fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                    Text(f.status.name, color = statusColor(f.status, c), fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                }
+                if (partial) {
+                    Text(
+                        DiagnosticThresholds.PARTIAL_NOTE,
+                        color = c.warn,
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 10.sp
+                    )
+                }
             }
         }
     }

@@ -10,6 +10,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.feathertech.featherone.diagnostics.DiagnosticFinding
+import com.feathertech.featherone.diagnostics.DiagnosticThresholds
 import com.feathertech.featherone.ui.components.FcListPanel
 import com.feathertech.featherone.ui.components.FcSectionTitle
 import com.feathertech.featherone.ui.components.ScreenScaffold
@@ -28,6 +29,14 @@ fun DiagnosticFindingDetailScreen(
             color = statusColor(finding.status, c),
             fontFamily = FontFamily.Monospace, fontSize = 12.sp
         )
+        if (DiagnosticThresholds.isPartialAvailability(finding.metrics.map { it.status })) {
+            Text(
+                DiagnosticThresholds.PARTIAL_NOTE,
+                color = c.warn,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 11.sp
+            )
+        }
         finding.errorMessage?.let {
             Text("Error: $it", color = c.err, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
         }

@@ -19,11 +19,113 @@ class DiagnosticsEngineTest {
     }
 
     @Test
-    fun aggregateUnavailableNotWorseThanWarning() {
+    fun aggregatePassPlusUnavailableIsWarning() {
         val s = listOf(DiagnosticStatus.PASS, DiagnosticStatus.UNAVAILABLE)
-        assertEquals(DiagnosticStatus.UNAVAILABLE, DiagnosticThresholds.aggregate(s))
+        assertEquals(DiagnosticStatus.WARNING, DiagnosticThresholds.aggregate(s))
         val s2 = listOf(DiagnosticStatus.UNAVAILABLE, DiagnosticStatus.WARNING)
         assertEquals(DiagnosticStatus.WARNING, DiagnosticThresholds.aggregate(s2))
+    }
+
+    @Test
+    fun aggregateAllPass() {
+        assertEquals(
+            DiagnosticStatus.PASS,
+            DiagnosticThresholds.aggregate(listOf(DiagnosticStatus.PASS, DiagnosticStatus.PASS))
+        )
+    }
+
+    @Test
+    fun aggregateAllUnavailable() {
+        assertEquals(
+            DiagnosticStatus.UNAVAILABLE,
+            DiagnosticThresholds.aggregate(
+                listOf(DiagnosticStatus.UNAVAILABLE, DiagnosticStatus.UNAVAILABLE)
+            )
+        )
+    }
+
+    @Test
+    fun aggregateExplicitFailWins() {
+        assertEquals(
+            DiagnosticStatus.FAIL,
+            DiagnosticThresholds.aggregate(
+                listOf(DiagnosticStatus.PASS, DiagnosticStatus.UNAVAILABLE, DiagnosticStatus.FAIL)
+            )
+        )
+    }
+
+    @Test
+    fun aggregateErrorWinsOverWarning() {
+        assertEquals(
+            DiagnosticStatus.ERROR,
+            DiagnosticThresholds.aggregate(
+                listOf(DiagnosticStatus.PASS, DiagnosticStatus.WARNING, DiagnosticStatus.ERROR)
+            )
+        )
+    }
+
+    @Test
+    fun aggregateFailWinsOverError() {
+        assertEquals(
+            DiagnosticStatus.FAIL,
+            DiagnosticThresholds.aggregate(
+                listOf(DiagnosticStatus.ERROR, DiagnosticStatus.FAIL)
+            )
+        )
+    }
+
+    @Test
+    fun partialAvailabilityHelper() {
+        assertTrue(
+            DiagnosticThresholds.isPartialAvailability(
+                listOf(DiagnosticStatus.PASS, DiagnosticStatus.UNAVAILABLE)
+            )
+        )
+        assertFalse(
+            DiagnosticThresholds.isPartialAvailability(
+                listOf(DiagnosticStatus.UNAVAILABLE, DiagnosticStatus.UNAVAILABLE)
+            )
+        )
+        assertFalse(
+            DiagnosticThresholds.isPartialAvailability(
+                listOf(DiagnosticStatus.PASS, DiagnosticStatus.PASS)
+            )
+        )
+    }
+
+    @Test
+    fun batteryLikeCategoryPartial() {
+        // Matches Poco observation: many PASS + cycle UNAVAILABLE → WARNING
+        val statuses = listOf(
+            DiagnosticStatus.PASS, DiagnosticStatus.PASS, DiagnosticStatus.PASS,
+            DiagnosticStatus.PASS, DiagnosticStatus.PASS, DiagnosticStatus.PASS,
+            DiagnosticStatus.PASS, DiagnosticStatus.PASS, DiagnosticStatus.UNAVAILABLE
+        )
+        assertEquals(DiagnosticStatus.WARNING, DiagnosticThresholds.aggregate(statuses))
+        assertTrue(DiagnosticThresholds.isPartialAvailability(statuses))
+    }
+
+    @Test
+    fun connectivityLikeBtPermissionPartial() {
+        val statuses = listOf(
+            DiagnosticStatus.PASS, DiagnosticStatus.PASS, DiagnosticStatus.PASS,
+            DiagnosticStatus.PASS, DiagnosticStatus.PASS, DiagnosticStatus.UNAVAILABLE,
+            DiagnosticStatus.PASS, DiagnosticStatus.PASS
+        )
+        assertEquals(DiagnosticStatus.WARNING, DiagnosticThresholds.aggregate(statuses))
+    }
+
+    @Test
+    fun overallFromCategoryStatuses() {
+        val overall = DiagnosticThresholds.aggregate(
+            listOf(
+                DiagnosticStatus.PASS,
+                DiagnosticStatus.WARNING, // battery partial
+                DiagnosticStatus.PASS,
+                DiagnosticStatus.WARNING  // connectivity partial
+            )
+        )
+        assertEquals(DiagnosticStatus.WARNING, overall)
     }
 
     @Test
