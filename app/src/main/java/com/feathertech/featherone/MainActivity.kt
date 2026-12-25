@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import com.feathertech.featherone.diagnostics.DiagnosticHistoryRepository
+import com.feathertech.featherone.diagnostics.DiagnosticReportCache
 import com.feathertech.featherone.ui.diagnostics.DiagnosticHistoryScreen
 import com.feathertech.featherone.ui.diagnostics.DiagnosticFindingDetailScreen
 import com.feathertech.featherone.ui.diagnostics.DiagnosticResultsScreen
@@ -260,12 +261,27 @@ fun FeatherOneApp(settingsRepo: SettingsRepository, toolPrefs: ToolPrefsReposito
                     )
                 }
                 composable("${Screen.DiagnosticResults.route}/{id}") { entry ->
-                    val id = entry.arguments?.getString("id") ?: return@composable
+                    val id = entry.arguments?.getString("id").orEmpty()
                     val ctx = androidx.compose.ui.platform.LocalContext.current
                     val repo = remember { DiagnosticHistoryRepository(ctx) }
-                    var report by remember { mutableStateOf<com.feathertech.featherone.diagnostics.DiagnosticScanReport?>(null) }
-                    LaunchedEffect(id) { report = repo.get(id) }
-                    report?.let { r ->
+                    var report by remember {
+                        mutableStateOf(DiagnosticReportCache.get(id))
+                    }
+                    var loadError by remember { mutableStateOf<String?>(null) }
+                    LaunchedEffect(id) {
+                        if (id.isBlank()) {
+                            loadError = "Missing scan id"
+                            return@LaunchedEffect
+                        }
+                        if (report == null) {
+                            report = DiagnosticReportCache.get(id) ?: repo.get(id)
+                        }
+                        if (report == null) {
+                            loadError = "Scan not found"
+                        }
+                    }
+                    val r = report
+                    if (r != null) {
                         DiagnosticResultsScreen(
                             report = r,
                             onOpenCategory = { cat ->
@@ -273,20 +289,57 @@ fun FeatherOneApp(settingsRepo: SettingsRepository, toolPrefs: ToolPrefsReposito
                             },
                             onBack = { navController.popBackStack() }
                         )
+                    } else {
+                        com.feathertech.featherone.ui.components.ScreenScaffold(
+                            title = "Scan Results",
+                            onBack = { navController.popBackStack() }
+                        ) {
+                            androidx.compose.material3.Text(
+                                text = loadError ?: "Loading scan…",
+                                color = com.feathertech.featherone.ui.theme.LocalFeatherColors.current.text,
+                                fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
+                            )
+                        }
                     }
                 }
                 composable("${Screen.DiagnosticFindingDetail.route}/{id}/{category}") { entry ->
-                    val id = entry.arguments?.getString("id") ?: return@composable
-                    val cat = entry.arguments?.getString("category") ?: return@composable
+                    val id = entry.arguments?.getString("id").orEmpty()
+                    val cat = entry.arguments?.getString("category").orEmpty()
                     val ctx = androidx.compose.ui.platform.LocalContext.current
                     val repo = remember { DiagnosticHistoryRepository(ctx) }
-                    var finding by remember { mutableStateOf<com.feathertech.featherone.diagnostics.DiagnosticFinding?>(null) }
-                    LaunchedEffect(id, cat) {
-                        val r = repo.get(id)
-                        finding = r?.findings?.find { it.category.name == cat }
+                    var finding by remember {
+                        mutableStateOf(
+                            DiagnosticReportCache.get(id)?.findings?.find { it.category.name == cat }
+                        )
                     }
-                    finding?.let { f ->
+                    var loadError by remember { mutableStateOf<String?>(null) }
+                    LaunchedEffect(id, cat) {
+                        if (id.isBlank() || cat.isBlank()) {
+                            loadError = "Missing route args"
+                            return@LaunchedEffect
+                        }
+                        if (finding == null) {
+                            val r = DiagnosticReportCache.get(id) ?: repo.get(id)
+                            finding = r?.findings?.find { it.category.name == cat }
+                        }
+                        if (finding == null) {
+                            loadError = "Finding not found"
+                        }
+                    }
+                    val f = finding
+                    if (f != null) {
                         DiagnosticFindingDetailScreen(finding = f, onBack = { navController.popBackStack() })
+                    } else {
+                        com.feathertech.featherone.ui.components.ScreenScaffold(
+                            title = "Finding",
+                            onBack = { navController.popBackStack() }
+                        ) {
+                            androidx.compose.material3.Text(
+                                text = loadError ?: "Loading…",
+                                color = com.feathertech.featherone.ui.theme.LocalFeatherColors.current.text,
+                                fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
+                            )
+                        }
                     }
                 }
                 composable(Screen.DiagnosticHistory.route) {

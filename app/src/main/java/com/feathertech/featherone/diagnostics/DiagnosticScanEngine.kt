@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.UUID
@@ -106,8 +107,12 @@ class DiagnosticScanEngine(
                     deviceModel = Build.MODEL,
                     androidRelease = Build.VERSION.RELEASE
                 )
-                withContext(Dispatchers.Main) {
-                    onFinished(report)
+                withContext(NonCancellable + Dispatchers.Main) {
+                    try {
+                        onFinished(report)
+                    } catch (_: Exception) {
+                        // UI may already be gone; report is still persisted by caller when possible
+                    }
                 }
             }
         }

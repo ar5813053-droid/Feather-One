@@ -137,3 +137,20 @@ class DiagnosticsEngineTest {
         dir.deleteRecursively()
     }
 }
+
+    @Test
+    fun reportCachePutGet() {
+        val report = DiagnosticScanReport(
+            id = "abc12345",
+            startedAtMs = 1,
+            finishedAtMs = 2,
+            cancelled = false,
+            findings = emptyList(),
+            appVersion = "1.6.1",
+            deviceModel = "test",
+            androidRelease = "12"
+        )
+        com.feathertech.featherone.diagnostics.DiagnosticReportCache.put(report)
+        assertEquals(report.id, com.feathertech.featherone.diagnostics.DiagnosticReportCache.get("abc12345")?.id)
+        assertNull(com.feathertech.featherone.diagnostics.DiagnosticReportCache.get("missing"))
+    }
