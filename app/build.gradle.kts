@@ -1,3 +1,6 @@
+import java.util.Properties
+import java.io.FileInputStream
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -11,9 +14,29 @@ android {
         applicationId = "com.feathertech.featherone"
         minSdk = 26
         targetSdk = 34
-        versionCode = 8
-        versionName = "1.6.0"
+        versionCode = 9
+        versionName = "1.6.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    // Debug signing: CI restores keystore from GitHub Secrets; local uses gitignored keystore.properties.
+    // Release remains unsigned here — production keys must never use the debug keystore.
+    val keystorePropertiesFile = rootProject.file("keystore.properties")
+    val keystoreProperties = Properties()
+    if (keystorePropertiesFile.exists()) {
+        keystoreProperties.load(FileInputStream(keystorePropertiesFile))
+    }
+
+    signingConfigs {
+        create("featherDebug") {
+            val storePath = keystoreProperties["storeFile"] as String?
+            if (storePath != null) {
+                storeFile = rootProject.file(storePath)
+                storePassword = keystoreProperties["storePassword"] as String
+                keyAlias = keystoreProperties["keyAlias"] as String
+                keyPassword = keystoreProperties["keyPassword"] as String
+            }
+        }
     }
 
     buildTypes {
@@ -23,11 +46,14 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            // No signingConfig — release credentials stay out of this project until configured separately.
         }
         debug {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("featherDebug")
         }
     }
+
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

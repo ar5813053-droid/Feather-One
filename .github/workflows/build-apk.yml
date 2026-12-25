@@ -2,7 +2,7 @@ name: Build FeatherOne APK
 
 on:
   push:
-    branches: [ main, master, 'feature/**' ]
+    branches: [ main, master, 'feature/**', 'fix/**' ]
   pull_request:
     branches: [ main, master ]
   workflow_dispatch:
@@ -32,6 +32,33 @@ jobs:
         run: |
           yes | sdkmanager --licenses || true
 
+      - name: Restore debug keystore from secrets
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+          DEBUG_KEYSTORE_PASSWORD: ${{ secrets.DEBUG_KEYSTORE_PASSWORD }}
+          DEBUG_KEY_ALIAS: ${{ secrets.DEBUG_KEY_ALIAS }}
+          DEBUG_KEY_PASSWORD: ${{ secrets.DEBUG_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DEBUG_KEYSTORE_BASE64:-}" ] || [ -z "${DEBUG_KEYSTORE_PASSWORD:-}" ] \
+             || [ -z "${DEBUG_KEY_ALIAS:-}" ] || [ -z "${DEBUG_KEY_PASSWORD:-}" ]; then
+            echo "Missing one or more DEBUG_* secrets. Configure repository Actions secrets."
+            exit 1
+          fi
+          mkdir -p keystore
+          echo "$DEBUG_KEYSTORE_BASE64" | base64 -d > keystore/featherone-debug.jks
+          # keystore.properties is gitignored; created only on the runner
+          cat > keystore.properties << PROP
+          storeFile=keystore/featherone-debug.jks
+          storePassword=${DEBUG_KEYSTORE_PASSWORD}
+          keyAlias=${DEBUG_KEY_ALIAS}
+          keyPassword=${DEBUG_KEY_PASSWORD}
+          PROP
+          # strip accidental leading spaces from heredoc
+          sed -i 's/^[[:space:]]*//' keystore.properties
+          test -s keystore/featherone-debug.jks
+          echo "Debug keystore restored ($(wc -c < keystore/featherone-debug.jks) bytes)."
+
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
@@ -41,13 +68,26 @@ jobs:
       - name: Build Debug APK
         run: ./gradlew assembleDebug --stacktrace --no-daemon
 
+      - name: Print APK signer certificate
+        run: |
+          set -euo pipefail
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          "$ANDROID_SDK_ROOT/build-tools/34.0.0/apksigner" verify --print-certs "$APK" | tee /tmp/apk-certs.txt
+          grep "SHA-256 digest:" /tmp/apk-certs.txt
+
       - name: List APK
         run: find app/build/outputs -name "*.apk" -ls || true
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: FeatherOne-Phase4-4-Debug-APK
+          name: FeatherOne-1.6.1-SecretsSign-Debug-APK
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Scrub keystore from runner
+        if: always()
+        run: |
+          rm -f keystore/featherone-debug.jks keystore.properties
+          shred -u keystore/featherone-debug.jks 2>/dev/null || true

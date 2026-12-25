@@ -20,3 +20,11 @@ out/
 captures/
 *.log
 .kotlin/
+
+# Debug signing — never commit real keystore material
+keystore.properties
+keystore/*.jks
+keystore/*.keystore
+*.jks
+*.keystore
+!keystore/README.md

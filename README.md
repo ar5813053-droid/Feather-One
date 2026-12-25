@@ -45,3 +45,28 @@ Retro LCD-style UI inspired by the FeatherCore HTML prototype:
 ## License
 
 MIT — see [LICENSE](LICENSE)
+
+## Debug signing setup
+
+Debug builds require a keystore that is **not** committed to git.
+
+### GitHub Actions
+
+Configure these repository secrets (Settings → Secrets and variables → Actions):
+
+| Secret | Purpose |
+|--------|---------|
+| `DEBUG_KEYSTORE_BASE64` | Base64 encoding of the debug `.jks` file |
+| `DEBUG_KEYSTORE_PASSWORD` | Keystore password |
+| `DEBUG_KEY_ALIAS` | Key alias (typically `featherone_debug`) |
+| `DEBUG_KEY_PASSWORD` | Key password |
+
+### Local development
+
+1. Place `keystore/featherone-debug.jks` on disk (private distribution).
+2. Copy `keystore.properties.example` → `keystore.properties` and set passwords.
+3. Run `./gradlew assembleDebug`.
+
+See `keystore/README.md`.
+
+**History note:** An earlier debug keystore was briefly committed on branch `fix/stable-debug-signing`. Removing it from the tip does **not** erase it from Git history. Treat that old key as exposed; this migration uses a **new** keystore.
