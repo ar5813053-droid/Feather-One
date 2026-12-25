@@ -66,6 +66,10 @@ object ToolRegistry {
                 "diagnostics", "Device Diagnostics", "Local report with export",
                 ToolCategory.SYSTEM, Screen.Diagnostics.route, phase = 3
             ),
+            ToolDefinition(
+                "diagnostics_engine", "Diagnostics Engine", "Full device scan · PASS/WARN/FAIL",
+                ToolCategory.SYSTEM, Screen.DiagnosticsEngine.route, phase = 5
+            ),
             // Phase 4.1 Device Utilities
             ToolDefinition(
                 "vibration", "Vibration Tester", "Vibrate patterns and duration",

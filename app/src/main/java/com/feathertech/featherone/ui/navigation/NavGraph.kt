@@ -43,6 +43,11 @@ sealed class Screen(val route: String, val label: String) {
     data object EventLogger : Screen("event_logger", "Event Logger")
     data object RuleBuilder : Screen("rule_builder", "Rule Builder")
     data object StorageManagement : Screen("storage_management", "Storage")
+    data object DiagnosticsEngine : Screen("diagnostics_engine", "Diagnostics Engine")
+    data object DiagnosticScan : Screen("diagnostic_scan", "Scan")
+    data object DiagnosticResults : Screen("diagnostic_results", "Results")
+    data object DiagnosticFindingDetail : Screen("diagnostic_finding", "Finding")
+    data object DiagnosticHistory : Screen("diagnostic_history", "Scan History")
 }
 
 val bottomNavItems = listOf(Screen.Home, Screen.Tools, Screen.Terminal, Screen.Settings)

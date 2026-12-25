@@ -1,4 +1,15 @@
 package com.feathertech.featherone
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import com.feathertech.featherone.diagnostics.DiagnosticHistoryRepository
+import com.feathertech.featherone.ui.diagnostics.DiagnosticHistoryScreen
+import com.feathertech.featherone.ui.diagnostics.DiagnosticFindingDetailScreen
+import com.feathertech.featherone.ui.diagnostics.DiagnosticResultsScreen
+import com.feathertech.featherone.ui.diagnostics.DiagnosticScanScreen
+import com.feathertech.featherone.ui.diagnostics.DiagnosticsEngineScreen
 
 import com.feathertech.featherone.ui.automation.AutomationDashboardScreen
 import com.feathertech.featherone.ui.automation.EventLoggerScreen
@@ -228,6 +239,61 @@ fun FeatherOneApp(settingsRepo: SettingsRepository, toolPrefs: ToolPrefsReposito
                 }
                 composable(Screen.StorageManagement.route) {
                     StorageManagementScreen(onBack = { navController.popBackStack() })
+                }
+                composable(Screen.DiagnosticsEngine.route) {
+                    DiagnosticsEngineScreen(
+                        onStartScan = { navController.navigate(Screen.DiagnosticScan.route) },
+                        onHistory = { navController.navigate(Screen.DiagnosticHistory.route) },
+                        onLegacyReport = { navController.navigate(Screen.Diagnostics.route) },
+                        onOpenReport = { id -> navController.navigate("${Screen.DiagnosticResults.route}/$id") },
+                        onBack = { navController.popBackStack() }
+                    )
+                }
+                composable(Screen.DiagnosticScan.route) {
+                    DiagnosticScanScreen(
+                        onFinished = { report ->
+                            navController.navigate("${Screen.DiagnosticResults.route}/${report.id}") {
+                                popUpTo(Screen.DiagnosticsEngine.route) { inclusive = false }
+                            }
+                        },
+                        onBack = { navController.popBackStack() }
+                    )
+                }
+                composable("${Screen.DiagnosticResults.route}/{id}") { entry ->
+                    val id = entry.arguments?.getString("id") ?: return@composable
+                    val ctx = androidx.compose.ui.platform.LocalContext.current
+                    val repo = remember { DiagnosticHistoryRepository(ctx) }
+                    var report by remember { mutableStateOf<com.feathertech.featherone.diagnostics.DiagnosticScanReport?>(null) }
+                    LaunchedEffect(id) { report = repo.get(id) }
+                    report?.let { r ->
+                        DiagnosticResultsScreen(
+                            report = r,
+                            onOpenCategory = { cat ->
+                                navController.navigate("${Screen.DiagnosticFindingDetail.route}/$id/$cat")
+                            },
+                            onBack = { navController.popBackStack() }
+                        )
+                    }
+                }
+                composable("${Screen.DiagnosticFindingDetail.route}/{id}/{category}") { entry ->
+                    val id = entry.arguments?.getString("id") ?: return@composable
+                    val cat = entry.arguments?.getString("category") ?: return@composable
+                    val ctx = androidx.compose.ui.platform.LocalContext.current
+                    val repo = remember { DiagnosticHistoryRepository(ctx) }
+                    var finding by remember { mutableStateOf<com.feathertech.featherone.diagnostics.DiagnosticFinding?>(null) }
+                    LaunchedEffect(id, cat) {
+                        val r = repo.get(id)
+                        finding = r?.findings?.find { it.category.name == cat }
+                    }
+                    finding?.let { f ->
+                        DiagnosticFindingDetailScreen(finding = f, onBack = { navController.popBackStack() })
+                    }
+                }
+                composable(Screen.DiagnosticHistory.route) {
+                    DiagnosticHistoryScreen(
+                        onOpen = { id -> navController.navigate("${Screen.DiagnosticResults.route}/$id") },
+                        onBack = { navController.popBackStack() }
+                    )
                 }
 
             }
