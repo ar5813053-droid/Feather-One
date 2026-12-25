@@ -136,7 +136,6 @@ class DiagnosticsEngineTest {
         assertEquals("[{\"id\":\"keep\"}]", file.readText())
         dir.deleteRecursively()
     }
-}
 
     @Test
     fun reportCachePutGet() {
@@ -154,3 +153,5 @@ class DiagnosticsEngineTest {
         assertEquals(report.id, com.feathertech.featherone.diagnostics.DiagnosticReportCache.get("abc12345")?.id)
         assertNull(com.feathertech.featherone.diagnostics.DiagnosticReportCache.get("missing"))
     }
+
+}
