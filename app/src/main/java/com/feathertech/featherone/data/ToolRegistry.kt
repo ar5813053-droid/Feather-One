@@ -70,6 +70,27 @@ object ToolRegistry {
                 "diagnostics_engine", "Diagnostics Engine", "Full device scan · PASS/WARN/FAIL",
                 ToolCategory.SYSTEM, Screen.DiagnosticsEngine.route, phase = 5
             ),
+            ToolDefinition(
+                "benchmark_lab", "Benchmark Lab", "Bounded CPU/mem/storage micro-tests",
+                ToolCategory.SYSTEM, Screen.BenchmarkLab.route, phase = 5
+            ),
+            ToolDefinition(
+                "hardware_health", "Hardware Health", "Evidence-based health assessment",
+                ToolCategory.SYSTEM, Screen.HardwareHealth.route, phase = 5
+            ),
+            ToolDefinition(
+                "smart_reports", "Smart Reports", "Diagnostics + health + export",
+                ToolCategory.SYSTEM, Screen.SmartReports.route, phase = 5
+            ),
+            ToolDefinition(
+                "troubleshoot", "Troubleshoot", "Offline rule-based guidance",
+                ToolCategory.SYSTEM, Screen.Troubleshoot.route, phase = 5
+            ),
+            ToolDefinition(
+                "device_info_center", "Device Info Center", "Hardware inventory (no private IDs)",
+                ToolCategory.SYSTEM, Screen.DeviceInfoCenter.route, phase = 5
+            ),
+
             // Phase 4.1 Device Utilities
             ToolDefinition(
                 "vibration", "Vibration Tester", "Vibrate patterns and duration",

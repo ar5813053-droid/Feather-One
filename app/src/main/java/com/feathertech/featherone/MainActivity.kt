@@ -1,4 +1,9 @@
 package com.feathertech.featherone
+import com.feathertech.featherone.ui.device.DeviceInfoCenterScreen
+import com.feathertech.featherone.ui.troubleshoot.TroubleshootScreen
+import com.feathertech.featherone.ui.reports.SmartReportsScreen
+import com.feathertech.featherone.ui.health.HardwareHealthScreen
+import com.feathertech.featherone.ui.performance.BenchmarkLabScreen
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
@@ -347,6 +352,21 @@ fun FeatherOneApp(settingsRepo: SettingsRepository, toolPrefs: ToolPrefsReposito
                         onOpen = { id -> navController.navigate("${Screen.DiagnosticResults.route}/$id") },
                         onBack = { navController.popBackStack() }
                     )
+                }
+                composable(Screen.BenchmarkLab.route) {
+                    BenchmarkLabScreen(onBack = { navController.popBackStack() })
+                }
+                composable(Screen.HardwareHealth.route) {
+                    HardwareHealthScreen(onBack = { navController.popBackStack() })
+                }
+                composable(Screen.SmartReports.route) {
+                    SmartReportsScreen(onBack = { navController.popBackStack() })
+                }
+                composable(Screen.Troubleshoot.route) {
+                    TroubleshootScreen(onBack = { navController.popBackStack() })
+                }
+                composable(Screen.DeviceInfoCenter.route) {
+                    DeviceInfoCenterScreen(onBack = { navController.popBackStack() })
                 }
 
             }

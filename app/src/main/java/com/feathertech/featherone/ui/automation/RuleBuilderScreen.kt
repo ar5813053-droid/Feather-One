@@ -132,13 +132,27 @@ fun RuleBuilderScreen(onBack: () -> Unit) {
                     hysteresis = hysteresis
                 )
                 val pct = BatteryMonitor.snapshot(context).percent
+                val sample = com.feathertech.featherone.performance.PerformanceSampler.sample(context)
                 dryResult = when (trigger) {
                     TriggerType.BATTERY_BELOW, TriggerType.BATTERY_ABOVE ->
                         RuleEngine.evaluateBatteryThreshold(draft, pct.coerceAtLeast(0))
+                    TriggerType.STORAGE_LOW ->
+                        RuleEngine.evaluateNumericThreshold(draft, sample.storageUsedPct, crossedLow = false)
+                    TriggerType.RAM_LOW ->
+                        RuleEngine.evaluateNumericThreshold(draft, 100f - sample.ramUsedPct, crossedLow = true)
+                    TriggerType.BATTERY_TEMP_HIGH ->
+                        RuleEngine.evaluateNumericThreshold(
+                            draft, sample.batteryTempC ?: 0f, crossedLow = false
+                        )
+                    TriggerType.THERMAL_ELEVATED ->
+                        RuleEngine.evaluateNumericThreshold(draft, sample.thermalCode.toFloat(), crossedLow = false)
+                    TriggerType.DIAGNOSTIC_WARNING, TriggerType.DIAGNOSTIC_FAIL,
+                    TriggerType.PERFORMANCE_WARNING_REPEAT ->
+                        RuleEngine.evaluateFlagTrigger(draft, false, "dry_${trigger.name}")
                     TriggerType.MANUAL ->
                         RuleEvalResult(true, true, action.name, false, 0, emptyList(), true)
                     else ->
-                        RuleEvalResult(false, false, action.name, false, 0, listOf("Use battery/manual for dry-run demo"), false)
+                        RuleEvalResult(false, false, action.name, false, 0, listOf("Dry-run demo limited for this trigger"), false)
                 }
                 // Never execute actions in dry-run path
                 val safe = RuleEngine.dryRunSafety(dryResult!!, dryRun = true)

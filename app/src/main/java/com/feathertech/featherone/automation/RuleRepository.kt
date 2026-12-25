@@ -126,6 +126,8 @@ class RuleRepository(context: Context) {
         },
         cooldownSec = o.optInt("cooldownSec", 60),
         hysteresis = o.optDouble("hysteresis", 2.0).toFloat(),
+        durationSec = o.optInt("durationSec", 0),
+        consecutiveRequired = o.optInt("consecutiveRequired", 1),
         createdAt = o.optLong("createdAt", 0L)
     )
 
@@ -142,6 +144,8 @@ class RuleRepository(context: Context) {
                 put("action", r.action.name)
                 put("cooldownSec", r.cooldownSec)
                 put("hysteresis", r.hysteresis.toDouble())
+                put("durationSec", r.durationSec)
+                put("consecutiveRequired", r.consecutiveRequired)
                 put("createdAt", r.createdAt)
             })
         }

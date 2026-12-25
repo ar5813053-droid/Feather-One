@@ -13,6 +13,8 @@ import androidx.compose.ui.unit.sp
 import com.feathertech.featherone.ui.components.*
 import com.feathertech.featherone.ui.theme.LocalFeatherColors
 import com.feathertech.featherone.utils.DeviceInfoHelper
+import com.feathertech.featherone.performance.PerformanceSampler
+import com.feathertech.featherone.hardware.BatteryMonitor
 import kotlinx.coroutines.delay
 import java.util.Locale
 
@@ -33,6 +35,8 @@ fun PerformanceMonitorScreen(onBack: () -> Unit) {
     var storageText by remember { mutableStateOf("—") }
     var appMem by remember { mutableStateOf("—") }
     var uptime by remember { mutableStateOf("—") }
+    var thermal by remember { mutableStateOf("—") }
+    var batCurrent by remember { mutableStateOf("—") }
     val ramHistory = remember { mutableStateListOf<Float>() }
     val batHistory = remember { mutableStateListOf<Float>() }
 
@@ -43,6 +47,8 @@ fun PerformanceMonitorScreen(onBack: () -> Unit) {
         while (active) {
             val mem = DeviceInfoHelper.getMemoryInfo(context)
             val bat = DeviceInfoHelper.getBatteryInfo(context)
+            val snap = BatteryMonitor.snapshot(context)
+            val sample = PerformanceSampler.sample(context)
             val stor = DeviceInfoHelper.getStorageInfo()
             val rt = Runtime.getRuntime()
 
@@ -55,6 +61,8 @@ fun PerformanceMonitorScreen(onBack: () -> Unit) {
             batStatus = bat.status
             batTemp = bat.temperature?.let { String.format(Locale.US, "%.1f °C", it) } ?: "Unavailable"
             batVolt = bat.voltage?.let { "$it mV" } ?: "Unavailable"
+            batCurrent = BatteryMonitor.formatCurrent(snap.currentUa)
+            thermal = sample.thermalStatus
 
             storagePct = if (stor.totalBytes > 0) stor.usedBytes * 100f / stor.totalBytes else 0f
             storageText = "${DeviceInfoHelper.formatBytes(stor.freeBytes)} free / ${DeviceInfoHelper.formatBytes(stor.totalBytes)}"
@@ -103,7 +111,8 @@ fun PerformanceMonitorScreen(onBack: () -> Unit) {
                 "Level" to if (batLevel >= 0) "$batLevel%" else "Unavailable",
                 "Status" to batStatus,
                 "Temperature" to batTemp,
-                "Voltage" to batVolt
+                "Voltage" to batVolt,
+                "Current" to batCurrent
             )
         )
         if (batHistory.isNotEmpty()) {
@@ -123,6 +132,7 @@ fun PerformanceMonitorScreen(onBack: () -> Unit) {
             listOf(
                 "Cores" to cores.toString(),
                 "Architecture" to arch,
+                "Thermal" to thermal,
                 "CPU frequency" to "Unavailable",
                 "Uptime" to uptime
             )

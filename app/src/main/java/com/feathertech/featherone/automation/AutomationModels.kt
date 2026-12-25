@@ -6,7 +6,9 @@ enum class EventCategory(val label: String) {
     BLUETOOTH("Bluetooth"),
     SENSOR("Sensor"),
     AUTOMATION("Automation"),
-    SYSTEM("System")
+    SYSTEM("System"),
+    DIAGNOSTIC("Diagnostic"),
+    PERFORMANCE("Performance")
 }
 
 data class LoggedEvent(
@@ -26,7 +28,15 @@ enum class TriggerType {
     USB_DISCONNECTED,
     SENSOR_BELOW,
     SENSOR_ABOVE,
-    MANUAL
+    MANUAL,
+    // Phase 5.5
+    STORAGE_LOW,
+    RAM_LOW,
+    BATTERY_TEMP_HIGH,
+    THERMAL_ELEVATED,
+    DIAGNOSTIC_WARNING,
+    DIAGNOSTIC_FAIL,
+    PERFORMANCE_WARNING_REPEAT
 }
 
 enum class ActionType {
@@ -47,6 +57,8 @@ data class AutomationRule(
     val action: ActionType,
     val cooldownSec: Int = 60,
     val hysteresis: Float = 2f,
+    val durationSec: Int = 0,
+    val consecutiveRequired: Int = 1,
     val createdAt: Long = System.currentTimeMillis()
 )
 

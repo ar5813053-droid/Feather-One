@@ -9,11 +9,13 @@ object RuleEngine {
     private val armed = mutableMapOf<String, Boolean>()
     private val lastFireMs = mutableMapOf<String, Long>()
     private val lastEventKey = mutableMapOf<String, String>()
+    private val consecutiveHits = mutableMapOf<String, Int>()
 
     fun clearState() {
         armed.clear()
         lastFireMs.clear()
         lastEventKey.clear()
+        consecutiveHits.clear()
     }
 
     fun validate(rule: AutomationRule): List<String> {
@@ -150,5 +152,72 @@ object RuleEngine {
     fun dryRunSafety(result: RuleEvalResult, dryRun: Boolean): Boolean {
         // During dry-run, wouldExecute is informational only — caller must not execute
         return if (dryRun) false else result.wouldExecute
+    }
+
+
+
+    /**
+     * Generic numeric threshold with hysteresis, cooldown and consecutive readings.
+     * crossedLow=true means fire when value <= threshold.
+     */
+    fun evaluateNumericThreshold(
+        rule: AutomationRule,
+        value: Float,
+        crossedLow: Boolean,
+        nowMs: Long = System.currentTimeMillis()
+    ): RuleEvalResult {
+        val errors = validate(rule).toMutableList()
+        if (!rule.enabled) {
+            return RuleEvalResult(false, false, rule.action.name, false, 0, listOf("Rule disabled"), false)
+        }
+        if (errors.isNotEmpty()) {
+            return RuleEvalResult(false, false, rule.action.name, false, 0, errors, false)
+        }
+        val crossed = if (crossedLow) value <= rule.threshold else value >= rule.threshold
+        if (crossedLow) {
+            if (value >= rule.threshold + rule.hysteresis) {
+                armed[rule.id] = true
+                consecutiveHits[rule.id] = 0
+            }
+        } else {
+            if (value <= rule.threshold - rule.hysteresis) {
+                armed[rule.id] = true
+                consecutiveHits[rule.id] = 0
+            }
+        }
+        val hits = if (crossed) (consecutiveHits[rule.id] ?: 0) + 1 else 0
+        consecutiveHits[rule.id] = hits
+        val need = rule.consecutiveRequired.coerceAtLeast(1)
+        val currentlyArmed = armed[rule.id] ?: true
+        val condition = crossed && currentlyArmed && hits >= need
+        val cd = cooldownRemainingSec(rule, nowMs)
+        val would = condition && cd == 0
+        if (would) {
+            armed[rule.id] = false
+            lastFireMs[rule.id] = nowMs
+            consecutiveHits[rule.id] = 0
+        }
+        return RuleEvalResult(crossed, condition, rule.action.name, cd > 0, cd, errors, would)
+    }
+
+    fun evaluateFlagTrigger(
+        rule: AutomationRule,
+        flag: Boolean,
+        eventKey: String,
+        nowMs: Long = System.currentTimeMillis()
+    ): RuleEvalResult {
+        val errors = validate(rule)
+        if (!rule.enabled) {
+            return RuleEvalResult(false, false, rule.action.name, false, 0, listOf("Rule disabled"), false)
+        }
+        val cd = cooldownRemainingSec(rule, nowMs)
+        val dup = lastEventKey[rule.id] == eventKey && cd > 0
+        val condition = flag && !dup
+        val would = condition && cd == 0 && errors.isEmpty()
+        if (would) {
+            lastFireMs[rule.id] = nowMs
+            lastEventKey[rule.id] = eventKey
+        }
+        return RuleEvalResult(flag, condition, rule.action.name, cd > 0, cd, errors, would)
     }
 }
